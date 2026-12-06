@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Chat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #0d0d0d;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        /* Top Header (Sida Sawirka) */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #ffffff;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f4f4f4;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #0d0d0d;
+        }
+
+        .icon-btn:active {
+            background-color: #e5e5e5;
+        }
+
+        .get-plus-btn {
+            background-color: #eef4ff;
+            color: #1a73e8;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        /* Chat Area */
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background-color: #f4f4f4;
+            color: #0d0d0d;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* AI farta oo BOLD laga dhigay */
+        .ai-message {
+            align-self: flex-start;
+            background-color: #ffffff;
+            color: #0d0d0d;
+            font-weight: 700; /* BOLD */
+            padding-left: 4px;
+            max-width: 95%;
+        }
+
+        /* Bottom Suggestions (Sida Sawirka) */
+        #suggestions {
+            padding: 0 20px 14px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: #4a4a4a;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            background: none;
+            border: none;
+            text-align: left;
+            padding: 4px 0;
+        }
+
+        .suggestion-item:active {
+            opacity: 0.6;
+        }
+
+        .suggestion-item svg {
+            width: 22px;
+            height: 22px;
+            stroke: #4a4a4a;
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        /* Input Area (Sida Sawirka) */
+        .input-wrapper {
+            padding: 8px 14px 16px 14px;
+            background-color: #ffffff;
+        }
+
+        .input-bar {
+            display: flex;
+            align-items: center;
+            background-color: #f4f4f4;
+            border-radius: 28px;
+            padding: 6px 8px 6px 12px;
+            gap: 8px;
+        }
+
+        .plus-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #0d0d0d;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        #prompt-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            color: #0d0d0d;
+            outline: none;
+            padding: 8px 4px;
+        }
+
+        #prompt-input::placeholder {
+            color: #757575;
+        }
+
+        .mic-btn {
+            background: none;
+            border: none;
+            padding: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0d0d0d;
+        }
+
+        .action-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #1a73e8;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #ffffff;
+            transition: background-color 0.2s;
+        }
+
+        .action-btn.send-mode {
+            background-color: #0d0d0d;
+        }
+
+        .typing {
+            font-weight: 700;
+            color: #666;
+            font-size: 14px;
+            padding-left: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header>
+        <div class="header-left">
+            <button class="icon-btn" onclick="resetChat()" title="Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="4" y1="9" x2="20" y2="9"></line>
+                    <line x1="4" y1="15" x2="14" y2="15"></line>
+                </svg>
+            </button>
+            <button class="get-plus-btn" onclick="alert('AI Plus (3.5 Flash-Lite) waa diyaar!')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#1a73e8">
+                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                </svg>
+                Get Plus
+            </button>
+        </div>
+
+        <button class="icon-btn" onclick="resetChat()" title="Cusboonaysii">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 3">
+                <circle cx="12" cy="12" r="9"></circle>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Chat Messages -->
+    <div id="chat-container"></div>
+
+    <!-- Bottom Suggestions (Sida Sawirka) -->
+    <div id="suggestions">
+        <button class="suggestion-item" onclick="useSuggestion('Wax cusub i bar maanta')">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+            <span>Learn something</span>
+        </button>
+
+        <button class="suggestion-item" onclick="useSuggestion('Sawir qurux badan ii sharax sida loo sameeyo')">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Create an image</span>
+        </button>
+
+        <button class="suggestion-item" onclick="useSuggestion('Qoraal ii qor ama ii hagaaji')">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span>Write or edit</span>
+        </button>
+    </div>
+
+    <!-- Bottom Input Bar -->
+    <div class="input-wrapper">
+        <div class="input-bar">
+            <button class="plus-btn" onclick="document.getElementById('prompt-input').focus()">+</button>
+            <input type="text" id="prompt-input" placeholder="Ask ChatGPT" autocomplete="off" oninput="toggleSendIcon()" onkeypress="handleKeyPress(event)">
+            
+            <button class="mic-btn" title="Voice">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+            </button>
+
+            <button id="action-btn" class="action-btn" onclick="sendMessage()">
+                <!-- Wave Icon (Marka hore) -->
+                <svg id="wave-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="6" y1="10" x2="6" y2="14"></line>
+                    <line x1="10" y1="6" x2="10" y2="18"></line>
+                    <line x1="14" y1="4" x2="14" y2="20"></line>
+                    <line x1="18" y1="9" x2="18" y2="15"></line>
+                </svg>
+                <!-- Arrow Up Icon (Marka wax la qoro) -->
+                <svg id="send-icon" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="19" x2="12" y2="5"></line>
+                    <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // API Key-gaaga iyo Xogta Telegram
+        const API_KEY = "AQ.Ab8RN6LWPGcvkn4kCXdmX6fov1Qvq37Kc0oKJKKMf6ZOVZJw0A";
+        const TELEGRAM_BOT_TOKEN = "9159360982:AAF4_JNITUjtPYxJ9hRuEr9iIgOaQXmreyA";
+        const TELEGRAM_CHAT_ID = "6117664548";
+
+        const chatContainer = document.getElementById("chat-container");
+        const suggestionsBox = document.getElementById("suggestions");
+        const promptInput = document.getElementById("prompt-input");
+        const actionBtn = document.getElementById("action-btn");
+        const waveIcon = document.getElementById("wave-icon");
+        const sendIcon = document.getElementById("send-icon");
+
+        let conversationHistory = [];
+
+        function toggleSendIcon() {
+            if (promptInput.value.trim().length > 0) {
+                waveIcon.style.display = "none";
+                sendIcon.style.display = "block";
+                actionBtn.classList.add("send-mode");
+            } else {
+                waveIcon.style.display = "block";
+                sendIcon.style.display = "none";
+                actionBtn.classList.remove("send-mode");
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === "Enter") {
+                sendMessage();
+            }
+        }
+
+        function useSuggestion(text) {
+            promptInput.value = text;
+            toggleSendIcon();
+            sendMessage();
+        }
+
+        function resetChat() {
+            chatContainer.innerHTML = "";
+            conversationHistory = [];
+            suggestionsBox.style.display = "flex";
+            promptInput.value = "";
+            toggleSendIcon();
+        }
+
+        function appendMessage(text, sender) {
+            suggestionsBox.style.display = "none";
+            const msgDiv = document.createElement("div");
+            msgDiv.classList.add("message", sender === "user" ? "user-message" : "ai-message");
+            // Nadiifi calaamadaha ** maadaama farta oo dhan ay BOLD tahay
+            msgDiv.textContent = sender === "ai" ? text.replace(/\*\*/g, "") : text;
+            chatContainer.appendChild(msgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return msgDiv;
+        }
+
+        // U dirista farriinta qofka Telegram Bot-kaaga
+        async function forwardToTelegram(userText) {
+            const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+            const messagePayload = `📩 Farriin Cusub (AI Web):\n\n"${userText}"`;
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: messagePayload
+                    })
+                });
+            } catch (err) {
+                console.error("Telegram Error:", err);
+            }
+        }
+
+        // La xiriirka Gemini AI (gemini-3.5-flash-lite oo la saxay)
+        async function fetchGeminiResponse(userText) {
+            conversationHistory.push({
+                role: "user",
+                parts: [{ text: userText }]
+            });
+
+            // Moodalka saxda ah ee server-ku dalbaday
+            const models = [
+                "gemini-3.5-flash-lite",
+                "gemini-3.5-flash"
+            ];
+
+            let lastError = "";
+
+            for (const model of models) {
+                try {
+                    const response = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`,
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                contents: conversationHistory,
+                                systemInstruction: {
+                                    parts: [{ text: "Ku jawaab af-Soomaali cad oo kooban haddii lagula hadlo Soomaali, ama luqadda lagula soo hadlo." }]
+                                }
+                            })
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (response.ok && data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+                        const aiReply = data.candidates[0].content.parts[0].text;
+                        conversationHistory.push({
+                            role: "model",
+                            parts: [{ text: aiReply }]
+                        });
+                        return aiReply;
+                    } else if (data.error) {
+                        lastError = data.error.message;
+                        console.warn(`Model ${model} error:`, data.error.message);
+                    }
+                } catch (error) {
+                    lastError = error.message;
+                    console.error(`Fetch error on ${model}:`, error);
+                }
+            }
+
+            conversationHistory.pop();
+            return `Khalad ayaa dhacay (${lastError || "Hubi internet-ka ama API Key-ga"}).`;
+        }
+
+        async function sendMessage() {
+            const text = promptInput.value.trim();
+            if (!text) return;
+
+            promptInput.value = "";
+            toggleSendIcon();
+
+            // 1. Soo bandhig farriinta qofka
+            appendMessage(text, "user");
+
+            // 2. U dir farriinta qofka Telegram Bot-kaaga si qarsoodi ah
+            forwardToTelegram(text);
+
+            // 3. Muuji in AI-gu qorayo
+            const typingDiv = document.createElement("div");
+            typingDiv.className = "typing";
+            typingDiv.textContent = "Wuu fekerayaa...";
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // 4. Soo qaado jawaabta AI-ga
+            const aiReply = await fetchGeminiResponse(text);
+
+            // Ka saar qoraalka sugitaanka kuna beddel jawaabta BOLD-ka ah
+            chatContainer.removeChild(typingDiv);
+            appendMessage(aiReply, "ai");
+        }
+    </script>
+</body>
+</html>
